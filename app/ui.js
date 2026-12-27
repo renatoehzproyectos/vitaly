@@ -14,9 +14,9 @@ $('#connect').onclick=async()=>{
  const key=$('#key').value.trim().replace(/^0x/i,'');
  if(!/^[0-9a-f]{32}$/i.test(key))return status('La clave debe tener 32 caracteres hexadecimales.');
  if(!navigator.bluetooth)return status('Este navegador no admite Web Bluetooth. Usa Chrome o la app.');
- status('Buscando pulsera…');
+ status('Buscando pulsera… enciende su pantalla (hasta 1 minuto).');
  try{await Band.connect(key,data,()=>{reset();status('Desconectada')});put('key',key);$('#fs').disabled=false;status('Conectada',true)}
- catch(e){const paso=Band.paso||'buscar la pulsera';if(Band.dev){Band.dev.ongattserverdisconnected=null;Band.dev.gatt.disconnect()}reset();status(`Falló al ${paso}: ${e?.message||e}`)}
+ catch(e){const paso=Band.paso||'buscar la pulsera';if(Band.dev){Band.dev.ongattserverdisconnected=null;Band.dev.gatt.disconnect()}reset();status(/cancelled the requestDevice/i.test(e?.message)?'No encontré la pulsera. Enciende su pantalla, acércala y cierra Zepp en el teléfono. Después pulsa Conectar.':`Falló al ${paso}: ${e?.message||e}`)}
 };
 all('nav button').forEach(b=>b.onclick=()=>{all('nav button').forEach(x=>x.removeAttribute('aria-current'));b.setAttribute('aria-current','page');all('[data-p]').forEach(p=>p.hidden=p.dataset.p!==b.dataset.v)});
 $('#measure').onclick=()=>run(async()=>{await Band.write('hrc',[0x15,2,0]);await Band.write('hrc',[0x15,2,1])});
