@@ -41,12 +41,14 @@ jobs:
       - uses: actions/download-artifact@v4
         with: {path: out, merge-multiple: true}
       - run: |
-          release_tag="$GITHUB_REF_NAME"
-          release_flags=()
-          if [[ "$GITHUB_REF" != refs/tags/* ]]; then
-            release_tag="build-$GITHUB_RUN_NUMBER-$GITHUB_RUN_ATTEMPT"
-            release_flags+=(--prerelease)
-          fi
+          version="1.0.$((GITHUB_RUN_NUMBER - 1))"
+          release_tag="v$version"
+          release_title="Vitaly $version"
 
-          gh release create "$release_tag" out/* --repo "$GITHUB_REPOSITORY" --generate-notes "${release_flags[@]}"
+          if gh release view "$release_tag" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release upload "$release_tag" out/* --repo "$GITHUB_REPOSITORY" --clobber
+            gh release edit "$release_tag" --repo "$GITHUB_REPOSITORY" --title "$release_title" --latest --prerelease=false
+          else
+            gh release create "$release_tag" out/* --repo "$GITHUB_REPOSITORY" --title "$release_title" --generate-notes --latest
+          fi
         env: {GH_TOKEN: '${{ github.token }}'}
