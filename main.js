@@ -1,0 +1,15 @@
+const {app,BrowserWindow}=require('electron');
+if(process.platform==='linux')app.commandLine.appendSwitch('enable-experimental-web-platform-features');
+app.whenReady().then(()=>{
+ const w=new BrowserWindow({width:1100,height:760,backgroundColor:'#18181b',autoHideMenuBar:true,webPreferences:{preload:__dirname+'/preload.js',backgroundThrottling:false}});
+ require('./pc')(w);require('./sync')(w);
+ let done,timer;
+ w.webContents.on('select-bluetooth-device',(e,list,cb)=>{
+  e.preventDefault();done=cb;
+  timer??=setTimeout(()=>{done('');timer=null},20000);
+  const band=list.find(d=>d.deviceName.startsWith('Mi Smart Band 4'));
+  if(band){clearTimeout(timer);timer=null;cb(band.deviceId)}
+ });
+ w.loadFile('app/index.html');
+});
+app.on('window-all-closed',()=>app.quit());

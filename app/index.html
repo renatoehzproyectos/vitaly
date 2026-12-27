@@ -1,0 +1,22 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pulso Band</title><link rel="icon" href="icon.svg"><link rel="stylesheet" href="styles.css"></head><body>
+<nav><button data-v="band" aria-current="page">Pulsera</button><button data-v="alarms">Alarmas</button><button data-v="alerts">Alertas</button><button data-v="more">Clima y música</button><button data-v="faces">Esferas</button><button data-v="sync">Sincronizar</button><button data-v="config">Ajustes</button></nav>
+<main>
+<header><div><h1>Mi Band 4</h1><p id="status" class="mute" role="status">Desconectada</p></div><button class="primary" id="connect">Conectar</button></header>
+<section class="keybox"><label>Clave de autenticación (32 caracteres hex)<input id="key" type="password" autocomplete="off" spellcheck="false"></label></section><br>
+<div data-p="sync" hidden><section><h2>Teléfono y PC</h2><p id="sync">Sin vincular</p><p id="count" class="mute"></p><p id="pos">Sin posición</p><button id="qr">Mostrar QR</button><button id="scan">Escanear QR</button><button id="gps">Iniciar GPS</button><button id="posband">Enviar posición a la pulsera</button><br><img id="qrimg" alt="Código de vinculación" hidden><video id="cam" playsinline hidden style="max-width:100%"></video></section></div>
+<fieldset id="fs" disabled>
+<div data-p="band" id="grid">
+ <section><h2>Batería</h2><div class="big" id="batt">0%</div></section>
+ <section><h2>Pasos</h2><div class="big" id="steps">0</div></section>
+ <section><h2>Frecuencia cardíaca</h2><div class="big"><span id="hr">0</span> <small>lpm</small></div><button id="measure">Medir</button></section>
+</div>
+<div data-p="alarms" hidden><section><h2>Alarmas</h2><ul id="alarms"></ul></section></div>
+<div data-p="alerts" hidden><section><h2>Enviar aviso a la pulsera</h2><label>Texto<input id="msg" maxlength="32"></label><button id="notify">Notificación</button><button id="call">Aviso de llamada</button><button id="find">Buscar pulsera</button><button id="stop">Detener vibración</button><label><span><input type="checkbox" id="mirror"> Reflejar notificaciones del PC (solo app Linux)</span></label></section></div>
+<div data-p="more" hidden><section><h2>Clima actual</h2><label>Ciudad<input id="city"></label><button id="weather">Enviar clima</button></section><br><section><h2>Música</h2><p class="mute">Los botones de la pulsera controlan el reproductor del PC (app de escritorio).</p><button id="music">Enviar estado</button></section></div>
+<div data-p="faces" hidden><section><h2>Instalar esfera</h2><label>Archivo .bin para Mi Band 4<input type="file" id="face" accept=".bin"></label><progress id="progress" value="0"></progress><br><button id="upload">Instalar</button></section></div>
+<div data-p="config" hidden><section><h2>Sistema</h2><button id="time">Sincronizar hora del equipo</button>
+ <label>Formato de hora<select data-cfg="fmt"><option value="">Elegir</option><option value="6,2,0,1">24 horas</option><option value="6,2,0,0">12 horas</option></select></label>
+ <label>Girar muñeca para encender<select data-cfg="lift"><option value="">Elegir</option><option value="6,5,0,1,0,0,0,0">Activado</option><option value="6,5,0,0">Desactivado</option></select></label>
+ <label>Muñeca<select data-cfg="wrist"><option value="">Elegir</option><option value="32,0,0,2">Izquierda</option><option value="32,0,0,130">Derecha</option></select></label><label>Meta de pasos<input type="number" id="goalv" value="8000"></label><button id="goal">Guardar meta</button></section></div>
+</fieldset></main><script src="vendor/capacitor.js"></script><script src="vendor/ble.js"></script><script src="vendor/jsQR.js"></script><script src="mobile.js"></script><script src="band.js"></script><script src="ui.js"></script><script src="extra.js"></script><script src="store.js"></script></body></html>
