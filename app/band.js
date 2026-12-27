@@ -3,15 +3,20 @@ const huami=n=>`0000000${n}-0000-3512-2118-0009af100700`;
 const Band={c:{},
  async connect(key,onData,onLost){const nuevo=this.pairNew;this.pairNew=false; // válido para un solo intento
  
+  this.dev=null;this.paso='buscar la pulsera';
   const dev=await navigator.bluetooth.requestDevice({filters:[{namePrefix:'Mi Smart Band 4'}],optionalServices:[0xfee0,0xfee1,0x180d,0x1802,0x1811,huami(0).replace(/^.{8}/,'00001530')]});
   dev.ongattserverdisconnected=onLost;this.dev=dev;
+  this.paso='abrir la conexión Bluetooth';status('Pulsera encontrada. Abriendo conexión…');
   const g=await dev.gatt.connect();
   const ch=async(s,c)=>(await g.getPrimaryService(s)).getCharacteristic(c);
+  this.paso='validar la clave';status('Validando la clave…');
   await this.auth(await ch(0xfee1,huami(9)),key,nuevo);
+  this.paso='leer los servicios';status('Clave aceptada. Leyendo la pulsera…');
   const map={time:[0xfee0,0x2a2b],config:[0xfee0,huami(3)],batt:[0xfee0,huami(6)],steps:[0xfee0,huami(7)],user:[0xfee0,huami(8)],hr:[0x180d,0x2a37],hrc:[0x180d,0x2a39],find:[0x1802,0x2a06],alert:[0x1811,0x2a46]};
   for(const[k,[s,c]]of Object.entries(map))this.c[k]=await ch(s,c);
   for(const k of['batt','steps','hr']){this.c[k].addEventListener('characteristicvaluechanged',e=>onData(k,e.target.value));await this.c[k].startNotifications()}
-  await this.extra(g);
+  this.paso='activar clima, música y esferas';await this.extra(g);
+  this.paso='leer batería y pasos';
   onData('batt',await this.c.batt.readValue());onData('steps',await this.c.steps.readValue());
  },
  async auth(ch,hex,nuevo){
