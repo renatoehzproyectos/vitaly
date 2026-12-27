@@ -3,6 +3,9 @@ const b64=u=>btoa(String.fromCharCode(...new Uint8Array(u))), unb=s=>Uint8Array.
 let records=get('records',[]), ws, aes, watch, lastGps=0;
 const show=()=>$('#count').textContent=records.length+' registros guardados';
 function merge(list){
+ const k=list.find(r=>r.type==='bandkey');
+ if(k&&window.pc&&/^[0-9a-f]{32}$/i.test(k.value)){$('#key').value=k.value;put('key',k.value);status('Clave recibida del teléfono. Cierra Vitaly en el teléfono y pulsa Conectar.',true)}
+ list=list.filter(r=>r.type!=='bandkey');
  const have=new Set(records.map(r=>r.id));
  const nuevos=list.filter(r=>!have.has(r.id));
  records=records.concat(nuevos).slice(-20000);put('records',records);window.pc?.save?.(nuevos);show();
@@ -18,10 +21,10 @@ async function send(list){
 function record(type,value){const r={id:crypto.randomUUID(),ts:Date.now(),type,value};merge([r]);send([r]);window.pc?.broadcast?.([r])}
 async function pair(text){
  const q=JSON.parse(text);
- if(/^[0-9a-f]{32}$/i.test(q.b||'')){$('#key').value=q.b;put('key',q.b)}
+ if(!get('key','')&&/^[0-9a-f]{32}$/i.test(q.b||'')){$('#key').value=q.b;put('key',q.b)}
  aes=await crypto.subtle.importKey('raw',unb(q.k),'AES-GCM',false,['encrypt','decrypt']);
  ws?.close();ws=new WebSocket(q.u);
- ws.onopen=()=>{$('#sync').textContent='Conectado al PC';send(records)};
+ ws.onopen=()=>{$('#sync').textContent='Conectado al PC';send(mobile&&get('key','')?[...records,{id:'bandkey',type:'bandkey',value:get('key','')}]:records)};
  ws.onclose=()=>$('#sync').textContent='Sin conexión con el PC';
  ws.onmessage=async e=>{const m=JSON.parse(e.data);merge(JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:unb(m.iv)},aes,unb(m.data)))))};
  put('pair',text);

@@ -16,3 +16,13 @@ if(window.Capacitor?.isNativePlatform?.()){
  bg.onclick=e=>{if(e.target===bg)bg.classList.remove('open')};
  nav.addEventListener('click',e=>{const b=e.target.closest('button');if(b&&b.id!=='more')$('#more').removeAttribute('aria-current');scrollTo(0,0)});
 }
+// Vinculación directa: clave propia, confirmada con un toque en la pulsera
+if(window.Capacitor?.isNativePlatform?.()){
+ $('#keybox section').insertAdjacentHTML('afterbegin','<button class="primary" id="direct">Vincular sin Zepp</button><p class="mute">Restablece antes la pulsera de fábrica. Cuando vibre, tócala para confirmar.</p><hr>');
+ $('#direct').onclick=()=>{
+  if($('#connect').disabled)return;
+  if(!confirm('Si la vinculación funciona, Zepp Life dejará de controlar esta pulsera. ¿Continuar?'))return;
+  $('#key').value=[...crypto.getRandomValues(new Uint8Array(16))].map(b=>b.toString(16).padStart(2,'0')).join('');
+  localStorage.removeItem('devid');Band.pairNew=true;$('#connect').click();
+ };
+}

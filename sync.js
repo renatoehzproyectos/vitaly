@@ -19,7 +19,7 @@ module.exports=win=>{
     const j=JSON.parse(m),b=Buffer.from(j.data,'base64'),d=crypto.createDecipheriv('aes-256-gcm',key,Buffer.from(j.iv,'base64'));
     d.setAuthTag(b.subarray(-16));
     const list=JSON.parse(Buffer.concat([d.update(b.subarray(0,-16)),d.final()]));
-    save(list);win.webContents.send('remote',list);
+    save(list.filter(r=>r.type!=='bandkey'));win.webContents.send('remote',list);
     if(!peers.has(s)){peers.add(s);send(s,all())}
    }catch{s.close()}});
    s.on('close',()=>peers.delete(s));
