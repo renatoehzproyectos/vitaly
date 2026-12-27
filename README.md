@@ -1,4 +1,4 @@
-# Pulso Band (Mi Band 4)
+# Vitaly (Mi Band 4)
 - Web: Vercel o Chrome. App: push a `main` genera artifacts; un tag `v*` crea la release.
 - Necesitas la clave de autenticación de tu pulsera (32 hex), obtenida tras vincularla en la app oficial. No desvincules la pulsera ahí después: la clave cambia.
 - Desconecta la pulsera del teléfono (apaga su Bluetooth) antes de conectar aquí.

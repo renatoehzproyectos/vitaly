@@ -4,9 +4,12 @@ if(window.Capacitor?.isNativePlatform?.()){
  const full=u=>typeof u==='number'?`0000${u.toString(16).padStart(4,'0')}-0000-1000-8000-00805f9b34fb`:u;
  Object.defineProperty(navigator,'bluetooth',{value:{async requestDevice(o){
   await ble.initialize();
-  const d=await ble.requestDevice({namePrefix:'Mi Smart Band 4',optionalServices:o.optionalServices.map(full)});
+  let id;try{id=JSON.parse(localStorage.getItem('devid'))}catch{}
+  const known=id?(await ble.getDevices([id]))[0]:null;
+  const d=known||await ble.requestDevice({namePrefix:'Mi Smart Band 4',optionalServices:o.optionalServices.map(full)});
   const dev={gatt:{disconnect:()=>ble.disconnect(d.deviceId),async connect(){
-   await ble.connect(d.deviceId,()=>dev.ongattserverdisconnected?.());
+   try{await ble.connect(d.deviceId,()=>dev.ongattserverdisconnected?.())}catch(e){localStorage.removeItem('devid');throw e}
+   localStorage.setItem('devid',JSON.stringify(d.deviceId));
    return{getPrimaryService:async s=>({getCharacteristic:async c=>{
     const a=[d.deviceId,full(s),full(c)],t=new EventTarget();let on=false;
     t.startNotifications=async()=>{if(on)return;await ble.startNotifications(...a,v=>{t.value=v;t.dispatchEvent(new Event('characteristicvaluechanged'))});on=true};

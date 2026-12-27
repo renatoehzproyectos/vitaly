@@ -18,6 +18,7 @@ async function send(list){
 function record(type,value){const r={id:crypto.randomUUID(),ts:Date.now(),type,value};merge([r]);send([r]);window.pc?.broadcast?.([r])}
 async function pair(text){
  const q=JSON.parse(text);
+ if(/^[0-9a-f]{32}$/i.test(q.b||'')){$('#key').value=q.b;put('key',q.b)}
  aes=await crypto.subtle.importKey('raw',unb(q.k),'AES-GCM',false,['encrypt','decrypt']);
  ws?.close();ws=new WebSocket(q.u);
  ws.onopen=()=>{$('#sync').textContent='Conectado al PC';send(records)};
@@ -39,7 +40,7 @@ async function scan(){
 const mobile=!!window.Capacitor?.isNativePlatform?.();
 $('#scan').hidden=$('#gps').hidden=!mobile;$('#qr').hidden=!window.pc;
 $('#scan').onclick=scan;
-$('#qr').onclick=async()=>{$('#qrimg').src=await window.pc.pair();$('#qrimg').hidden=false;$('#sync').textContent='Escanea desde el teléfono (misma red Wi-Fi)'};
+$('#qr').onclick=async()=>{$('#qrimg').src=await window.pc.pair($('#key').value.trim().replace(/^0x/i,''));$('#qrimg').hidden=false;$('#sync').textContent='Escanea desde el teléfono (misma red Wi-Fi)'};
 $('#gps').onclick=()=>{
  if(watch!=null){navigator.geolocation.clearWatch(watch);watch=null;return $('#gps').textContent='Iniciar GPS'}
  watch=navigator.geolocation.watchPosition(p=>{if(Date.now()-lastGps<5000)return;lastGps=Date.now();record('gps',{lat:p.coords.latitude,lon:p.coords.longitude,speed:p.coords.speed})},e=>$('#sync').textContent='GPS: '+e.message,{enableHighAccuracy:true});

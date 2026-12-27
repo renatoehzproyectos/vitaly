@@ -2,7 +2,7 @@ const {ipcMain,app}=require('electron');
 const {WebSocketServer}=require('ws'),QR=require('qrcode'),crypto=require('crypto'),os=require('os'),path=require('path');
 const {DatabaseSync}=require('node:sqlite');
 module.exports=win=>{
- const db=new DatabaseSync(path.join(app.getPath('userData'),'pulso.db'));
+ const db=new DatabaseSync(path.join(app.getPath('userData'),'vitaly.db'));
  db.exec('CREATE TABLE IF NOT EXISTS records(id TEXT PRIMARY KEY,ts INTEGER,type TEXT,value TEXT)');
  const ins=db.prepare('INSERT OR IGNORE INTO records VALUES(?,?,?,?)');
  const save=l=>l.forEach(r=>ins.run(String(r.id),Number(r.ts),String(r.type),JSON.stringify(r.value)));
@@ -12,7 +12,7 @@ module.exports=win=>{
   s.send(JSON.stringify({iv:iv.toString('base64'),data:Buffer.concat([c.update(JSON.stringify(l)),c.final(),c.getAuthTag()]).toString('base64')}))};
  ipcMain.on('save',(e,l)=>save(l));
  ipcMain.on('broadcast',(e,l)=>peers.forEach(s=>send(s,l)));
- ipcMain.handle('pair',()=>{
+ ipcMain.handle('pair',(e,b)=>{
   key??=crypto.randomBytes(32);
   server??=new WebSocketServer({port:47800,maxPayload:8e6}).on('connection',s=>{
    s.on('message',m=>{try{
@@ -25,6 +25,6 @@ module.exports=win=>{
    s.on('close',()=>peers.delete(s));
   });
   const ip=Object.values(os.networkInterfaces()).flat().find(i=>i.family==='IPv4'&&!i.internal)?.address;
-  return QR.toDataURL(JSON.stringify({u:`ws://${ip}:47800`,k:key.toString('base64')}),{width:280});
+  return QR.toDataURL(JSON.stringify({u:`ws://${ip}:47800`,k:key.toString('base64'),b}),{width:280});
  });
 };

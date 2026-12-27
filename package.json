@@ -1,5 +1,6 @@
 {
- "name": "pulso-band",
+ "name": "vitaly",
+ "productName": "Vitaly",
  "version": "0.3.0",
  "description": "Gestor de Mi Band 4",
  "author": "Privado",
@@ -22,7 +23,8 @@
    "preload.js",
    "pc.js",
    "app/**",
-   "sync.js"
+   "sync.js",
+   "zepp-main.js"
   ],
   "win": {
    "target": "portable"
@@ -31,7 +33,7 @@
    "target": "AppImage",
    "category": "Utility"
   },
-  "artifactName": "PulsoBand-${os}.${ext}"
+  "artifactName": "Vitaly-${os}.${ext}"
  },
  "dependencies": {
   "ws": "^8.18.0",
