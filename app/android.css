@@ -1,0 +1,37 @@
+/* Diseño de celular: solo se aplica con body.android */
+#more,#sheetbg{display:none}
+body.android{padding:0 0 calc(84px + env(safe-area-inset-bottom));font-size:15px;background:#18181b;-webkit-tap-highlight-color:transparent}
+body.android main{padding:calc(16px + env(safe-area-inset-top)) 16px 24px}
+body.android header{display:block;margin-bottom:16px}
+body.android h1{font-size:30px}
+body.android #connect{width:100%;margin-top:14px}
+body.android button,body.android select,body.android input:not([type=checkbox]),body.android input::file-selector-button{min-height:52px;border-radius:26px}
+body.android button,body.android .filebtn{width:100%;margin:8px 0 0}
+body.android label{margin:12px 0}
+body.android label input:not([type=checkbox]),body.android label select{width:100%;border-radius:14px}
+body.android #key{width:100%;border-radius:14px}
+body.android input[type=checkbox]{width:26px;height:26px;vertical-align:middle}
+body.android section{border:0;border-radius:28px;padding:20px;background:#27272a}
+body.android summary{min-height:48px;display:flex;align-items:center;font-weight:600}
+body.android #grid{grid-template-columns:1fr 1fr;gap:12px}
+body.android #grid section{grid-column:span 1}
+body.android #grid section:first-child{grid-column:1/-1;background:#3b82f6;color:#18181b;text-align:center;padding:32px}
+body.android #grid section:first-child h2{color:#18181b}
+body.android #grid section:first-child .big{font-size:72px}
+body.android li{flex-direction:column;align-items:stretch;background:#27272a;border:0;border-radius:24px;padding:16px;margin-bottom:12px}
+body.android li input[type=time]{font-size:32px;width:100%}
+body.android nav{position:fixed;inset:auto 0 0 0;width:auto;flex-direction:row;gap:0;padding:8px 4px calc(8px + env(safe-area-inset-bottom));background:#27272a;border:0;z-index:20}
+body.android nav button{flex:1;width:auto;margin:0;flex-direction:column;justify-content:center;align-items:center;gap:4px;font-size:11px;padding:4px 0;background:none;box-shadow:none;text-align:center}
+body.android nav button svg{width:56px;height:30px;padding:4px 0;border-radius:15px}
+body.android nav button[aria-current]{color:var(--ink)}
+body.android nav button[aria-current] svg{background:#3b82f655}
+body.android nav .extra{display:none}
+body.android #more{display:flex}
+body.android #sheetbg{position:fixed;inset:0;background:#000a;z-index:30;align-items:flex-end}
+body.android #sheetbg.open{display:flex}
+body.android #sheet{width:100%;background:#27272a;border-radius:28px 28px 0 0;padding:16px 16px calc(24px + env(safe-area-inset-bottom))}
+body.android #keybox button,body.android .filebtn{display:flex;justify-content:center;align-items:center}
+body.android .filebtn{min-height:52px;border:1px solid var(--line);border-radius:26px}
+body.android .filebtn input{display:none}
+body.android svg{stroke-linecap:round}body.android #more svg{stroke-width:3.5}
+body.android hr{border:0;border-top:1px solid var(--line);margin-top:16px}

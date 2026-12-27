@@ -26,7 +26,12 @@
   if(!t?.app_token)throw Error('Zepp no permitió el inicio de sesión');
   const q=form({r:crypto.randomUUID(),userid:t.user_id,appid:String(Date.now()),channel:'a100900101016',country:'US',cv:'151689_9.12.5',device:'android_32',device_type:'android_phone',enableMultiDevice:'true',lang:'en_US',v:'2.0'});
   const d=await http({url:`https://api-mifit.zepp.com/users/${encodeURIComponent(t.user_id)}/devices?${q}`,method:'GET',headers:{...app,apptoken:t.app_token}});
-  return(JSON.parse(d.text).items||[]).map(i=>{let x={};try{x=JSON.parse(i.additionalInfo)}catch{}return{mac:i.macAddress,active:+i.activeStatus===1,key:x.auth_key}}).filter(i=>/^[0-9a-f]{32}$/i.test(i.key));
+  if(d.status!==200)throw Error('Zepp no entregó la lista de dispositivos (código '+d.status+')');
+  const items=JSON.parse(d.text).items||[];
+  if(!items.length)throw Error('Diagnóstico A: esta cuenta de Zepp no tiene ningún dispositivo.');
+  const found=items.map(i=>{let x={};try{x=JSON.parse(i.additionalInfo)}catch{}return{mac:i.macAddress,active:+i.activeStatus===1,key:x.auth_key}}).filter(i=>/^[0-9a-f]{32}$/i.test(i.key));
+  if(!found.length)throw Error(`Diagnóstico B: hay ${items.length} dispositivo(s), pero sin clave guardada.`);
+  return found;
  }
  $('#login').onclick=async()=>{
   const b=$('#login');b.disabled=true;
