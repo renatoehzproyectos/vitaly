@@ -49,8 +49,8 @@ async function command(bytes,cmd){
  try{await Promise.all([reply,fw.writeValue(new Uint8Array(bytes))])}
  finally{clearTimeout(t);fw.removeEventListener('characteristicvaluechanged',h)}
 }
-async function face(){
- const file=$('#face').files[0]; if(!file)throw Error('Elige un archivo .bin');
+async function face(file=$('#face').files[0]){
+ if(!file)throw Error('Elige un archivo .bin');
  const b=new Uint8Array(await file.arrayBuffer());
  // Solo esferas: nunca se acepta firmware
  if(String.fromCharCode(...b.slice(0,6))!=='HMDIAL'||b.length>4e6)throw Error('No es una esfera válida (HMDIAL)');
