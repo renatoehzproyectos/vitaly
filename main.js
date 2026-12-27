@@ -7,7 +7,7 @@ app.whenReady().then(()=>{
  w.webContents.on('select-bluetooth-device',(e,list,cb)=>{
   e.preventDefault();done=cb;
   timer??=setTimeout(()=>{done('');timer=null},60000);
-  const band=list.find(d=>d.deviceName.startsWith('Mi Smart Band 4'));
+  const band=list.find(d=>/Mi (Smart )?Band 4/.test(d.deviceName))||list[0];
   if(band){clearTimeout(timer);timer=null;cb(band.deviceId)}
  });
  w.loadFile('app/index.html');

@@ -4,7 +4,7 @@ const Band={c:{},
  async connect(key,onData,onLost){const nuevo=this.pairNew;this.pairNew=false; // válido para un solo intento
  
   this.dev=null;this.paso='buscar la pulsera';
-  const dev=await navigator.bluetooth.requestDevice({filters:[{namePrefix:'Mi Smart Band 4'}],optionalServices:[0xfee0,0xfee1,0x180d,0x1802,0x1811,huami(0).replace(/^.{8}/,'00001530')]});
+  const dev=await navigator.bluetooth.requestDevice({filters:[{namePrefix:'Mi Smart Band 4'},{namePrefix:'Mi Band 4'},{services:[0xfee0]}],optionalServices:[0xfee0,0xfee1,0x180d,0x1802,0x1811,huami(0).replace(/^.{8}/,'00001530')]});
   dev.ongattserverdisconnected=onLost;this.dev=dev;
   this.paso='abrir la conexión Bluetooth';status('Pulsera encontrada. Abriendo conexión…');
   const g=await dev.gatt.connect();
