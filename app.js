@@ -53,3 +53,5 @@ document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{
   for(const id of ['home','watch'])$('#'+id).hidden=id!==b.dataset.view;
 });
 render();
+// Atajo: N abre un registro nuevo
+addEventListener('keydown',e=>{if(e.key.toLowerCase()==='n'&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!$('#dlg').open&&!$('#home').hidden){e.preventDefault();$('#add').click()}});
