@@ -35,11 +35,18 @@ jobs:
       - uses: actions/upload-artifact@v4
         with: {name: PulsoBand-Android, path: PulsoBand.apk}
   release:
-    if: startsWith(github.ref, 'refs/tags/')
     needs: [build, android]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/download-artifact@v4
         with: {path: out, merge-multiple: true}
-      - run: gh release create "$GITHUB_REF_NAME" out/* --repo "$GITHUB_REPOSITORY" --generate-notes
+      - run: |
+          release_tag="$GITHUB_REF_NAME"
+          release_flags=()
+          if [[ "$GITHUB_REF" != refs/tags/* ]]; then
+            release_tag="build-$GITHUB_RUN_NUMBER-$GITHUB_RUN_ATTEMPT"
+            release_flags+=(--prerelease)
+          fi
+
+          gh release create "$release_tag" out/* --repo "$GITHUB_REPOSITORY" --generate-notes "${release_flags[@]}"
         env: {GH_TOKEN: '${{ github.token }}'}
