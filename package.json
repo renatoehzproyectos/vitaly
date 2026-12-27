@@ -24,16 +24,24 @@
    "pc.js",
    "app/**",
    "sync.js",
-   "zepp-main.js"
+   "zepp-main.js",
+   "wipe.js"
   ],
   "win": {
-   "target": "portable"
+   "target": "nsis"
   },
   "linux": {
    "target": "AppImage",
    "category": "Utility"
   },
-  "artifactName": "Vitaly-${os}.${ext}"
+  "artifactName": "Vitaly-${os}.${ext}",
+  "nsis": {
+   "oneClick": true,
+   "runAfterFinish": true,
+   "artifactName": "Vitaly-Setup.${ext}",
+   "deleteAppDataOnUninstall": true,
+   "include": "build/installer.nsh"
+  }
  },
  "dependencies": {
   "ws": "^8.18.0",
