@@ -7,7 +7,11 @@ const Band={c:{},
   const dev=await navigator.bluetooth.requestDevice({filters:[{namePrefix:'Mi Smart Band 4'},{namePrefix:'Mi Band 4'},{services:[0xfee0]}],optionalServices:[0xfee0,0xfee1,0x180d,0x1802,0x1811,huami(0).replace(/^.{8}/,'00001530')]});
   dev.ongattserverdisconnected=onLost;this.dev=dev;
   this.paso='abrir la conexión Bluetooth';status('Pulsera encontrada. Abriendo conexión…');
-  const g=await dev.gatt.connect();
+  let g;
+  for(let n=1;!g;n++){
+   try{g=await dev.gatt.connect()}
+   catch(e){if(n===4)throw e;status(`Reintentando conexión (${n} de 3)…`);dev.ongattserverdisconnected=null;dev.gatt.disconnect();await new Promise(r=>setTimeout(r,2000));dev.ongattserverdisconnected=onLost}
+  }
   const ch=async(s,c)=>(await g.getPrimaryService(s)).getCharacteristic(c);
   this.paso='validar la clave';status('Validando la clave…');
   await this.auth(await ch(0xfee1,huami(9)),key,nuevo);

@@ -17,3 +17,4 @@ if(window.Capacitor?.isNativePlatform?.()){
  if(get('key','')&&get('devid',null))setTimeout(()=>$('#connect').click(),600);
 }
 if(window.pc?.wipe){$('#danger').hidden=false;$('#wipe').onclick=async()=>{const m=await window.pc.wipe();if(m)status(m)}}
+window.pc?.onSeen?.(n=>{window.btVistos=n});

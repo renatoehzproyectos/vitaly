@@ -10,18 +10,11 @@ if(window.Capacitor?.isNativePlatform?.()){
   const dev={gatt:{disconnect:()=>ble.disconnect(d.deviceId),async connect(){
    try{await ble.connect(d.deviceId,()=>dev.ongattserverdisconnected?.())}catch(e){localStorage.removeItem('devid');throw e}
    localStorage.setItem('devid',JSON.stringify(d.deviceId));
-   let props;
    return{getPrimaryService:async s=>({getCharacteristic:async c=>{
     const a=[d.deviceId,full(s),full(c)],t=new EventTarget();let on=false;
     t.startNotifications=async()=>{if(on)return;await ble.startNotifications(...a,v=>{t.value=v;t.dispatchEvent(new Event('characteristicvaluechanged'))});on=true};
     t.readValue=()=>ble.read(...a);
-    // Como Web Bluetooth: usa el tipo de escritura que admita la característica
-    t.writeValue=async u=>{
-     props??=ble.getServices(d.deviceId);
-     const p=(await props).find(x=>x.uuid.toLowerCase()===a[1])?.characteristics.find(x=>x.uuid.toLowerCase()===a[2])?.properties;
-     const w=p&&!p.write&&p.writeWithoutResponse?ble.writeWithoutResponse:ble.write;
-     await w.call(ble,...a,new DataView(u.buffer,u.byteOffset,u.byteLength));
-    };
+    t.writeValue=u=>ble.write(...a,new DataView(u.buffer,u.byteOffset,u.byteLength));
     t.writeValueWithoutResponse=u=>ble.writeWithoutResponse(...a,new DataView(u.buffer,u.byteOffset,u.byteLength));
     return t}})};
   }}};

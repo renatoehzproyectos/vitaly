@@ -5,7 +5,7 @@ app.whenReady().then(()=>{
  require('./pc')(w);require('./sync')(w);require('./zepp-main');require('./wipe');
  let done,timer;
  w.webContents.on('select-bluetooth-device',(e,list,cb)=>{
-  e.preventDefault();done=cb;
+  e.preventDefault();done=cb;w.webContents.send('bt-seen',list.length);
   timer??=setTimeout(()=>{done('');timer=null},60000);
   const band=list.find(d=>/Mi (Smart )?Band 4/.test(d.deviceName))||list[0];
   if(band){clearTimeout(timer);timer=null;cb(band.deviceId)}
