@@ -38,39 +38,40 @@ async function weather(){
  await chunked(1,[2,t&255,t>>8&255,t>>16&255,t>>>24,(-new Date().getTimezoneOffset()/15)&255,cond,Math.round(w.temperature_2m)&255,...enc(text),0]);
  put('city',$('#city').value);
 }
-function crc16(b){let c=0xffff;for(const x of b){c=((c>>>8)|(c<<8))&0xffff;c^=x;c^=(c&255)>>4;c^=(c<<12)&0xffff;c^=((c&255)<<5)&0xffff}return c}
+function crc32(b){let c=0xffffffff;for(const x of b){c^=x;for(let k=0;k<8;k++)c=(c>>>1)^(0xedb88320&-(c&1))}return(c^0xffffffff)>>>0}
+const u32=n=>[n&255,n>>>8&255,n>>>16&255,n>>>24];
 async function command(bytes,cmd){
  let h,t;
  const reply=new Promise((ok,fail)=>{
   t=setTimeout(()=>fail(Error('Sin respuesta al transferir')),15000);
-  h=e=>{const v=new Uint8Array(e.target.value.buffer);if(v[0]===0x10&&v[1]===cmd)v[2]===1?ok():fail(Error('La pulsera rechazó el archivo'))};
+  h=e=>{const v=new Uint8Array(e.target.value.buffer);if(v[0]===0x10&&v[1]===cmd)v[2]===1?ok():fail(Error(`La pulsera rechazó el archivo (paso ${cmd}, código ${v[2]})`))};
   fw.addEventListener('characteristicvaluechanged',h);
  });
  try{await Promise.all([reply,fw.writeValue(new Uint8Array(bytes))])}
  finally{clearTimeout(t);fw.removeEventListener('characteristicvaluechanged',h)}
 }
-async function face(){
- const file=$('#face').files[0]; if(!file)throw Error('Elige un archivo .bin');
- const b=new Uint8Array(await file.arrayBuffer());
+async function face(bytes){
+ const file=$('#face').files[0]; if(!bytes&&!file)throw Error('Elige un archivo .bin');
+ const b=bytes||new Uint8Array(await file.arrayBuffer());
  // Solo esferas: nunca se acepta firmware
  if(String.fromCharCode(...b.slice(0,6))!=='HMDIAL'||b.length>4e6)throw Error('No es una esfera válida (HMDIAL)');
  if(busy)throw Error('Ya hay una transferencia'); busy=true;
  try{
-  const n=b.length, c=crc16(b);
-  await command([1,n&255,n>>8&255,n>>16&255,8],1);
-  await command([3],3);
+  const n=b.length;
+  await command([1,8,...u32(n),...u32(crc32(b))],1); // secuencia de Mi Band 4
+  await command([3,1],3);
   for(let i=0,p=0;i<n;i+=20){
    await fwData.writeValueWithoutResponse(b.slice(i,i+20));
    if(++p%100===0){await fw.writeValue(new Uint8Array([0]));$('#progress').value=i/n}
   }
   await fw.writeValue(new Uint8Array([0]));
-  await command([4,c&255,c>>8],4);
+  await command([4],4);
   $('#progress').value=1;
  }finally{busy=false}
 }
 $('#weather').onclick=()=>run(weather);
 $('#music').onclick=()=>run(music);
-$('#upload').onclick=()=>run(face);
+$('#upload').onclick=()=>run(()=>face());
 $('#goal').onclick=()=>run(()=>{const g=+$('#goalv').value;if(!(g>=1000&&g<=30000))throw Error('Meta entre 1000 y 30000');return Band.write('user',[0x10,0,0,g&255,g>>8,0,0])});
 $('#city').value=get('city','');
 window.pc?.onNotice(text=>{if($('#mirror').checked&&!$('#fs').disabled)run(()=>Band.alert(1,text))});
